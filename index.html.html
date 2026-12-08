@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ciclo TJSP 2026 — Acompanhamento Inteligente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --primary-hover: #1d4ed8;
+      --accent: #0d9488;
+      --accent-light: #f0fdfa;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 84px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 18px 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand p {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+    .sync-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+    .dot.warn { background: #fbbf24; }
+    .dot.syncing { background: #38bdf8; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .btn-header {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-header:hover { background: rgba(255,255,255,0.26); }
+    .btn-header.drive-connected { background: #0d9488; border-color: #14b8a6; }
+
+    /* Container */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Desktop Tabs / Mobile Bottom Nav */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .nav-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 10px 14px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.25);
+    }
+
+    @media (max-width: 680px) {
+      .nav-tabs {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        margin: 0;
+        border-radius: 0;
+        border-top: 1px solid var(--border);
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        z-index: 50;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      }
+      .nav-btn {
+        flex-direction: column;
+        gap: 3px;
+        font-size: 0.72rem;
+        padding: 7px 4px;
+        min-width: 0;
+      }
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Section & Cards */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #0f766e; }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-danger-soft { background: var(--danger-bg); color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
+
+    /* Rule Banner */
+    .rule-banner {
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.82rem;
+      color: #1e3a8a;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Timer Box */
+    .timer-card {
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .timer-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+    .timer-phase {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    /* Cycle List */
+    .cycle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cycle-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s;
+    }
+    .cycle-item.done {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      opacity: 0.82;
+    }
+    .cycle-item.next-up {
+      border-left: 5px solid var(--accent);
+    }
+    .check-circle {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-top: 2px;
+      font-size: 0.9rem;
+      color: transparent;
+      transition: all 0.15s;
+    }
+    .cycle-item.done .check-circle {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .cycle-body { flex: 1; min-width: 0; }
+    .cycle-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .badge-time { background: #e0e7ff; color: #1e3a8a; }
+    .badge-next { background: var(--accent-light); color: var(--accent); border: 1px solid #99f6e4; }
+    .badge-custom { background: #fef3c7; color: #92400e; }
+    .cycle-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+    .cycle-item.done .cycle-title { text-decoration: line-through; color: var(--text-muted); }
+    .cycle-desc {
+      font-size: 0.83rem;
+      color: #475569;
+      margin-top: 3px;
+    }
+    .cycle-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    /* Filters & Inputs */
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    /* Edital Topics */
+    .topic-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .topic-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .prio-p1 { background: #fee2e2; color: #991b1b; }
+    .prio-p2 { background: #fef3c7; color: #92400e; }
+    .prio-p3 { background: #e0f2fe; color: #075985; }
+    .topic-title { font-weight: 600; font-size: 0.92rem; color: var(--text); margin-bottom: 4px; }
+    .topic-tec { font-size: 0.78rem; color: var(--text-muted); background: var(--surface-alt); padding: 6px 10px; border-radius: 8px; border: 1px solid #f1f5f9; margin-bottom: 10px; }
+    .topic-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .num-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .num-group input {
+      width: 68px;
+      padding: 5px 8px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* Subject Summary Table / Cards */
+    .subject-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .subject-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+    .modal h2 { font-size: 1.1rem; font-weight: 800; margin-bottom: 6px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 82px;
+      right: 16px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 120;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>⚖️ Ciclo TJSP 2026 <span style="font-size:0.72rem;background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:999px;">Edital 02/2026</span></h1>
+      <p id="headerSubtitle">Ciclo #1 • 20 etapas (16h40) • Sincronização automática</p>
+    </div>
+    <div class="sync-bar">
+      <div class="sync-pill" id="syncStatusPill">
+        <span class="dot" id="syncDot"></span>
+        <span id="syncStatusText">Salvo localmente</span>
+      </div>
+      <button class="btn-header" id="btnCloudSync" onclick="openCloudModal()">☁️ Google Drive / Nuvem</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- KPI Strip -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Ciclo Atual (#<span id="kpiCicloNum">1</span>)</div>
+      <div class="kpi-value"><span id="kpiCicloDone">0</span>/<span id="kpiCicloTotal">20</span></div>
+      <div class="kpi-sub" id="kpiCicloHoras">0h00 de 16h40</div>
+      <div class="progress-bar"><div class="progress-fill" id="kpiCicloBar" style="width:0%"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Edital Verticalizado</div>
+      <div class="kpi-value"><span id="kpiEditalPct">0</span>%</div>
+      <div class="kpi-sub"><span id="kpiEditalDone">0</span> de <span id="kpiEditalTotal">77</span> tópicos</div>
+      <div class="progress-bar"><div class="progress-fill" id="kpiEditalBar" style="width:0%"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Questões TEC</div>
+      <div class="kpi-value" id="kpiQuestoes">0</div>
+      <div class="kpi-sub">Acerto geral: <strong id="kpiAcertoPct">0%</strong></div>
+      <div class="progress-bar"><div class="progress-fill" id="kpiAcertoBar" style="width:0%"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Próxima Etapa</div>
+      <div class="kpi-value" style="font-size:1.05rem;line-height:1.25;" id="kpiNextMateria">Língua Portuguesa</div>
+      <div class="kpi-sub" id="kpiNextInfo">Etapa 1 • 50 min</div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="nav-tabs">
+    <button class="nav-btn active" data-tab="ciclo" onclick="switchTab('ciclo')">🔄 Ciclo de Estudos</button>
+    <button class="nav-btn" data-tab="edital" onclick="switchTab('edital')">📋 Edital & TEC</button>
+    <button class="nav-btn" data-tab="desempenho" onclick="switchTab('desempenho')">📊 Matérias</button>
+    <button class="nav-btn" data-tab="historico" onclick="switchTab('historico')">🕒 Histórico & Backup</button>
+  </nav>
+
+  <!-- TAB 1: CICLO DE ESTUDOS -->
+  <section id="tab-ciclo" class="section active">
+    <div class="rule-banner">
+      <div>
+        <strong>⏱️ Regra da Etapa (50 min):</strong> 25 min Teoria / Lei Seca / Resumo + 20 min Questões TEC Concursos + 5 min Revisão de Erros e Marcação.
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openAddActivityModal()">➕ Acrescentar Atividade</button>
+    </div>
+
+    <!-- Active Pomodoro / Study Timer -->
+    <div class="timer-card" id="timerCard">
+      <div>
+        <div class="timer-phase" id="timerPhase">Pronto para iniciar • Bloco 50 min</div>
+        <div style="font-weight:700;font-size:1rem;" id="timerStageTitle">Etapa 1: Língua Portuguesa</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);" id="timerStageFocus">Resolução de provas anteriores estilo simulado</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div class="timer-display" id="timerDisplay">50:00</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-accent" id="btnTimerToggle" onclick="toggleTimer()">▶ Iniciar</button>
+          <button class="btn btn-outline" onclick="resetTimer()">↺</button>
+          <button class="btn btn-primary" onclick="completeCurrentTimerStage()">✓ Concluir</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <select id="filterCicloStatus" onchange="renderCiclo()">
+          <option value="all">Todas as etapas</option>
+          <option value="pending">Pendentes</option>
+          <option value="done">Concluídas</option>
+        </select>
+        <select id="filterCicloMateria" onchange="renderCiclo()">
+          <option value="all">Todas as matérias</option>
+        </select>
+      </div>
+      <div class="toolbar-group">
+        <button class="btn btn-primary" onclick="openAddActivityModal()">➕ Acrescentar Atividade ao Ciclo</button>
+        <button class="btn btn-outline" onclick="finishCycleAndStartNext()">🔁 Fechar Ciclo & Iniciar Próximo</button>
+      </div>
+    </div>
+
+    <div class="cycle-list" id="cycleList"></div>
+  </section>
+
+  <!-- TAB 2: EDITAL VERTICALIZADO -->
+  <section id="tab-edital" class="section">
+    <div class="toolbar">
+      <div class="toolbar-group" style="flex:1;">
+        <input type="text" id="searchEdital" placeholder="Buscar assunto, artigo ou tema TEC..." oninput="renderEdital()" style="min-width:220px;flex:1;">
+        <select id="filterEditalMateria" onchange="renderEdital()">
+          <option value="all">Todas as matérias</option>
+        </select>
+        <select id="filterEditalPrio" onchange="renderEdital()">
+          <option value="all">Todas prioridades</option>
+          <option value="P1">P1 — Alta Incidência</option>
+          <option value="P2">P2 — Média Incidência</option>
+          <option value="P3">P3 — Baixa Incidência</option>
+        </select>
+        <select id="filterEditalStatus" onchange="renderEdital()">
+          <option value="all">Todos status</option>
+          <option value="Não iniciado">Não iniciado</option>
+          <option value="Em andamento">Em andamento</option>
+          <option value="Concluído">Concluído</option>
+          <option value="Revisão">Revisão</option>
+        </select>
+      </div>
+    </div>
+    <div id="editalList"></div>
+  </section>
+
+  <!-- TAB 3: DESEMPENHO POR MATÉRIA -->
+  <section id="tab-desempenho" class="section">
+    <div class="subject-grid" id="subjectGrid"></div>
+  </section>
+
+  <!-- TAB 4: HISTÓRICO & BACKUP -->
+  <section id="tab-historico" class="section">
+    <div class="kpi-card" style="margin-bottom:16px;">
+      <h3 style="font-size:1rem;margin-bottom:6px;">☁️ Sincronização na Nuvem (Google Drive / Qualquer Navegador)</h3>
+      <p style="font-size:0.84rem;color:#475569;margin-bottom:12px;">
+        Este aplicativo funciona como arquivo único (<strong>HTML autônomo</strong>) e salva automaticamente cada alteração. Ao conectar uma pasta ou arquivo JSON no seu Google Drive (ou selecionar o arquivo sincronizado pelo app Google Drive no PC/iPhone/Android), seus dados ficam sempre atualizados em qualquer dispositivo.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="btn btn-primary" onclick="openCloudModal()">⚙️ Configurar Sincronização na Nuvem</button>
+        <button class="btn btn-outline" onclick="exportBackupJSON()">⬇️ Baixar Backup (.json)</button>
+        <button class="btn btn-outline" onclick="document.getElementById('importFileInput').click()">⬆️ Restaurar Backup (.json)</button>
+        <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importBackupJSON(event)">
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="font-size:1rem;">🕒 Registro de Sessões Concluídas</h3>
+        <span class="badge" id="historyCountBadge">0 registros</span>
+      </div>
+      <div id="historyList" style="font-size:0.85rem;color:#475569;">Nenhuma etapa concluída registrada ainda.</div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL: ACRESCENTAR / EDITAR ATIVIDADE NO CICLO -->
+<div class="modal-backdrop" id="activityModal">
+  <div class="modal">
+    <h2 id="activityModalTitle">➕ Acrescentar Atividade no Ciclo</h2>
+    <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:14px;">Adicione uma nova etapa personalizada (ex.: Revisão, Simulado, Redação, Lei Seca extra) ou edite uma etapa existente.</p>
+    <input type="hidden" id="editActivityId">
+    <div class="form-group">
+      <label>Matéria ou Tipo de Atividade</label>
+      <select id="actMateria" onchange="toggleCustomMateriaInput()">
+        <option value="Língua Portuguesa">Língua Portuguesa</option>
+        <option value="Informática">Informática</option>
+        <option value="Raciocínio Lógico">Raciocínio Lógico</option>
+        <option value="Direito Penal">Direito Penal</option>
+        <option value="Direito Processual Penal">Direito Processual Penal</option>
+        <option value="Direito Processual Civil">Direito Processual Civil</option>
+        <option value="Direito Constitucional">Direito Constitucional</option>
+        <option value="Direito Administrativo">Direito Administrativo</option>
+        <option value="Legislação Interna">Legislação Interna</option>
+        <option value="Matemática">Matemática</option>
+        <option value="Atualidades">Atualidades</option>
+        <option value="Simulado Geral">Simulado Geral</option>
+        <option value="Revisão de Erros / Caderno TEC">Revisão de Erros / Caderno TEC</option>
+        <option value="__custom__">+ Outra matéria / atividade personalizada...</option>
+      </select>
+    </div>
+    <div class="form-group" id="customMateriaGroup" style="display:none;">
+      <label>Nome da Matéria / Atividade Personalizada</label>
+      <input type="text" id="actCustomMateria" placeholder="Ex.: Revisão Lei Seca Penal, Redação...">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group">
+        <label>Duração (minutos)</label>
+        <input type="number" id="actDuracao" value="50" min="5" max="300">
+      </div>
+      <div class="form-group">
+        <label>Posição no Ciclo</label>
+        <select id="actPosicao">
+          <option value="end">No final do ciclo</option>
+          <option value="next">Logo após a próxima pendente</option>
+          <option value="start">No início do ciclo (Etapa 1)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Etiqueta / Frequência (opcional)</label>
+      <input type="text" id="actFreq" placeholder="Ex.: Extra 1/1, Revisão Semanal, Simulado">
+    </div>
+    <div class="form-group">
+      <label>Direcionamento Estratégico / Descrição da Tarefa</label>
+      <textarea id="actFoco" rows="3" placeholder="Ex.: Resolver 30 questões comentadas no TEC sobre Crimes contra a Administração + revisar artigos errados."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('activityModal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveActivity()">Salvar no Ciclo</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: GOOGLE DRIVE & SINCRONIZAÇÃO -->
+<div class="modal-backdrop" id="cloudModal">
+  <div class="modal">
+    <h2>☁️ Sincronização Automática com Google Drive</h2>
+    <p style="font-size:0.82rem;color:#475569;margin-bottom:12px;">
+      Escolha a forma mais prática para manter seus dados salvos automaticamente na nuvem e sincronizados entre <strong>iPhone, Android, Tablet e PC</strong>:
+    </p>
+
+    <div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:12px;margin-bottom:12px;">
+      <strong style="font-size:0.86rem;color:#0f766e;">Opção 1 — Arquivo Vivo na Pasta do Google Drive (Sem Login/API)</strong>
+      <p style="font-size:0.78rem;color:#115e59;margin:4px 0 8px;">
+        Vincule um arquivo <code>progresso_tjsp_2026.json</code> dentro da sua pasta do Google Drive (ou iCloud/OneDrive). Toda alteração feita no app será gravada automaticamente nesse arquivo em tempo real!
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-accent btn-sm" onclick="connectLocalDriveFile()">📂 Vincular / Criar Arquivo no Drive</button>
+        <button class="btn btn-outline btn-sm" onclick="openExistingDriveFile()">📥 Abrir Arquivo Existente do Drive</button>
+      </div>
+      <div id="fsApiStatus" style="font-size:0.75rem;color:#0f766e;margin-top:6px;font-weight:600;"></div>
+    </div>
+
+    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px;margin-bottom:12px;">
+      <strong style="font-size:0.86rem;color:#1e3a8a;">Opção 2 — API Direta Google Drive (OAuth Client ID)</strong>
+      <p style="font-size:0.78rem;color:#1e40af;margin:4px 0 8px;">
+        Opcional: se você possui um <em>Google Cloud OAuth Client ID</em> (autorizado para a origem onde hospeda o arquivo), cole abaixo para sincronizar direto via API REST do Google Drive no Safari (iPhone) e Chrome.
+      </p>
+      <div style="display:flex;gap:6px;">
+        <input type="text" id="googleClientIdInput" placeholder="Ex.: 123456789-abc.apps.googleusercontent.com" style="flex:1;font-size:0.78rem;">
+        <button class="btn btn-primary btn-sm" onclick="connectGoogleOAuth()">Conectar</button>
+      </div>
+    </div>
+
+    <div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px;">
+      <strong style="font-size:0.84rem;color:#334155;">💡 Dica para abrir pelo Google Drive no iPhone/Android:</strong>
+      <p style="font-size:0.77rem;color:#64748b;margin-top:4px;">
+        Salve este arquivo <code>.html</code> no seu Google Drive. No computador, abra direto pelo Google Drive para Desktop ou navegador. No celular/iPhone, toque no arquivo no app do Google Drive → <strong>Abrir com Chrome/Safari</strong> (ou adicione à Tela de Início). O salvamento automático local já fica ativo instantaneamente!
+      </p>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('cloudModal')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Salvo automaticamente!</div>
+
+<script>
+const DEFAULT_DATA = {"ciclo": [{"id": "c_1", "etapa": 1, "duracao": 50, "materia": "Língua Portuguesa", "freq": "Etapa 1/4", "foco": "Resolução de provas anteriores estilo simulado", "concluida": false, "sessoes": 0}, {"id": "c_2", "etapa": 2, "duracao": 50, "materia": "Direito Penal", "freq": "Etapa 1/2", "foco": "Foco P1: Arts. 319 a 333 CP (42,0% — Crimes contra a Administração) — Lei seca + questões TEC", "concluida": false, "sessoes": 0}, {"id": "c_3", "etapa": 3, "duracao": 50, "materia": "Informática", "freq": "Etapa 1/3", "foco": "Foco P1: Internet (38,5%) — bateria TEC (aprendizado por tentativa e erro)", "concluida": false, "sessoes": 0}, {"id": "c_4", "etapa": 4, "duracao": 50, "materia": "Direito Processual Civil", "freq": "Etapa 1/2", "foco": "Foco P1: Arts. 318 a 538 CPC (52,7% — Procedimento Comum e Cumprimento) — Lei seca + questões TEC", "concluida": false, "sessoes": 0}, {"id": "c_5", "etapa": 5, "duracao": 50, "materia": "Raciocínio Lógico", "freq": "Etapa 1/2", "foco": "Foco P1: Estruturas Lógicas, Argumentação e Diagramas (49,7%) — Resolução ativa de questões TEC", "concluida": false, "sessoes": 0}, {"id": "c_6", "etapa": 6, "duracao": 50, "materia": "Direito Constitucional", "freq": "Etapa 1/1", "foco": "Foco P1 (82,8%): Arts. 5º ao 17 CF + rodízio P1/P3 (Arts. 37-41 e Art. 92 CF)", "concluida": false, "sessoes": 0}, {"id": "c_7", "etapa": 7, "duracao": 50, "materia": "Língua Portuguesa", "freq": "Etapa 2/4", "foco": "Resolução de provas anteriores estilo simulado", "concluida": false, "sessoes": 0}, {"id": "c_8", "etapa": 8, "duracao": 50, "materia": "Direito Processual Penal", "freq": "Etapa 1/2", "foco": "Foco P1: Arts. 574 a 667 CPP (37,7% — Recursos e Habeas Corpus) — Lei seca + questões TEC", "concluida": false, "sessoes": 0}, {"id": "c_9", "etapa": 9, "duracao": 50, "materia": "Informática", "freq": "Etapa 2/3", "foco": "Foco P1: Correio Eletrônico (28,2%) + rodízio P2/P3 (MS Teams / Excel) - bateria TEC (aprendizado por tentativa e erro)", "concluida": false, "sessoes": 0}, {"id": "c_10", "etapa": 10, "duracao": 50, "materia": "Direito Administrativo", "freq": "Etapa 1/1", "foco": "Foco P1 (88,3%): Lei de Improbidade (8.429/92) e Estatuto SP Arts. 239-323 + rodízio Arts. 1-86", "concluida": false, "sessoes": 0}, {"id": "c_11", "etapa": 11, "duracao": 50, "materia": "Matemática", "freq": "Etapa 1/1", "foco": "Foco P1 (40,2%): Geometria e Situações-Problema + rodízio P2/P3 (Regra de 3, Equações, Porcentagem)", "concluida": false, "sessoes": 0}, {"id": "c_12", "etapa": 12, "duracao": 50, "materia": "Direito Penal", "freq": "Etapa 2/2", "foco": "Foco P1: Arts. 312 a 317 CP (35,1%) + rodízio P2/P3 (Falsidade Documental Arts. 293-305 e Adm. Justiça)", "concluida": false, "sessoes": 0}, {"id": "c_13", "etapa": 13, "duracao": 50, "materia": "Língua Portuguesa", "freq": "Etapa 3/4", "foco": "Resolução de provas anteriores estilo simulado", "concluida": false, "sessoes": 0}, {"id": "c_14", "etapa": 14, "duracao": 50, "materia": "Legislação Interna", "freq": "Etapa 1/1", "foco": "Foco P1 (43,3%): Regimento Interno TJSP e NSCGJ Cap. III (Seções IX-XIX) + rodízio P2 (Res. 850/963 e LC 1.111)", "concluida": false, "sessoes": 0}, {"id": "c_15", "etapa": 15, "duracao": 50, "materia": "Raciocínio Lógico", "freq": "Etapa 2/2", "foco": "Foco P1: Dedução de Informações (25,2%) + rodízio P2 (Associação de Informações e Sequências)", "concluida": false, "sessoes": 0}, {"id": "c_16", "etapa": 16, "duracao": 50, "materia": "Direito Processual Civil", "freq": "Etapa 2/2", "foco": "Foco P1: Recursos Arts. 994-1026 (15,8%) + rodízio P2 (Atos Processuais, Tutela Provisória, Lei 12.153)", "concluida": false, "sessoes": 0}, {"id": "c_17", "etapa": 17, "duracao": 50, "materia": "Informática", "freq": "Etapa 3/3", "foco": "Foco P1: MS-Windows 10/11 (18,6%) + rodízio P2/P3 (Word, Excel e OneDrive) -  bateria TEC (aprendizado por tentativa e erro)", "concluida": false, "sessoes": 0}, {"id": "c_18", "etapa": 18, "duracao": 50, "materia": "Direito Processual Penal", "freq": "Etapa 2/2", "foco": "Foco P1: Instrução/Júri Arts. 394-497 (21,4%) e Lei 9.099/95 (16,7%) + rodízio P2/P3 (Citações, Juiz/MP)", "concluida": false, "sessoes": 0}, {"id": "c_19", "etapa": 19, "duracao": 50, "materia": "Atualidades", "freq": "Etapa 1/1", "foco": "Foco P1: Fatos 2026 (81,1% — leitura/resumo semanal) + Estatuto Pessoa com Deficiência (18,9% — Lei 13.146)", "concluida": false, "sessoes": 0}, {"id": "c_20", "etapa": 20, "duracao": 50, "materia": "Língua Portuguesa", "freq": "Etapa 4/4", "foco": "Resolução de provas anteriores estilo simulado", "concluida": false, "sessoes": 0}], "topicos": [{"id": "t_1", "tipo": "Geral", "materia": "Língua Portuguesa", "assunto": "1. Análise, compreensão e interpretação de diversos tipos de textos verbais, não verbais, literários e não literários", "tec_assunto": "Interpretação de Textos (Compreensão)", "tec_qtd": 101, "rank": 4, "prioridade": "P2 — Média Incidência", "peso_materia": 8.2, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_2", "tipo": "Geral", "materia": "Língua Portuguesa", "assunto": "2. Informações literais e inferências possíveis", "tec_assunto": "Interpretação de Textos (Compreensão)", "tec_qtd": 101, "rank": 5, "prioridade": "P2 — Média Incidência", "peso_materia": 8.2, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_3", "tipo": "Geral", "materia": "Língua Portuguesa", "assunto": "3. Ponto de vista do autor", "tec_assunto": "Interpretação de Textos (Compreensão) / Tipologia e Gênero Textual", "tec_qtd": 115, "rank": 2, "prioridade": "P2 — Média Incidência", "peso_materia": 9.3, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_4", "tipo": "Geral", "materia": "Língua Portuguesa", "assunto": "4. Estruturação do texto: relações entre ideias; recursos de coesão", "tec_assunto": "Coerência. Coesão (Anáfora, Catáfora, Uso dos Conectores - Pronomes Relativos, Conjunções, etc)", "tec_qtd": 64, "rank": 9, "prioridade": "P3 — Baixa Incidência", "peso_materia": 5.2, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_5", "tipo": "Geral", "materia": "Língua Portuguesa", "assunto": "5. Significação contextual de palavras e expressões", "tec_assunto": "Significação de Vocábulo e Expressões", "tec_qtd": 52, "rank": 12, "prioridade": "P3 — Baixa Incidência", "peso_materia": 4.2, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_6", "tipo": "Geral", "materia": "Língua Portuguesa", "assunto": "6. Sinônimos e antônimos", "tec_assunto": "Sinônimos e Antônimos", "tec_qtd": 74, "rank": 7, "prioridade": "P3 — Baixa Incidência", "peso_materia": 6.0, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_7", "tipo": "Geral", "materia": "Língua Portuguesa", "assunto": "7. Sentido próprio e figurado das palavras", "tec_assunto": "Denotação e Conotação", "tec_qtd": 61, "rank": 11, "prioridade": "P3 — Baixa Incidência", "peso_materia": 4.9, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_8", "tipo": "Geral", "materia": "Língua Portuguesa", "assunto": "8. Classes de palavras: emprego e sentido (substantivo, adjetivo, artigo, numeral, pronome, verbo, advérbio, preposição e conjunção)", "tec_assunto": "Classes de Palavras", "tec_qtd": 287, "rank": 1, "prioridade": "P1 — Alta Incidência", "peso_materia": 23.2, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_9", "tipo": "Geral", "materia": "Língua Portuguesa", "assunto": "9. Concordância verbal e nominal", "tec_assunto": "Concordância (Verbal e Nominal)", "tec_qtd": 114, "rank": 3, "prioridade": "P2 — Média Incidência", "peso_materia": 9.2, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_10", "tipo": "Geral", "materia": "Língua Portuguesa", "assunto": "10. Regência verbal e nominal", "tec_assunto": "Regência Nominal e Verbal (Casos Gerais)", "tec_qtd": 64, "rank": 10, "prioridade": "P3 — Baixa Incidência", "peso_materia": 5.2, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_11", "tipo": "Geral", "materia": "Língua Portuguesa", "assunto": "11. Colocação pronominal", "tec_assunto": "Colocação Pronominal", "tec_qtd": 51, "rank": 13, "prioridade": "P3 — Baixa Incidência", "peso_materia": 4.1, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_12", "tipo": "Geral", "materia": "Língua Portuguesa", "assunto": "12. Crase", "tec_assunto": "Crase", "tec_qtd": 71, "rank": 8, "prioridade": "P3 — Baixa Incidência", "peso_materia": 5.7, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_13", "tipo": "Geral", "materia": "Língua Portuguesa", "assunto": "13. Pontuação", "tec_assunto": "Pontuação (Ponto, Vírgula, Travessão, Aspas, Parênteses, etc)", "tec_qtd": 82, "rank": 6, "prioridade": "P2 — Média Incidência", "peso_materia": 6.6, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_14", "tipo": "Específico", "materia": "Direito Penal", "assunto": "Código Penal – Arts. 293 a 305 (Falsidade documental e outras falsidades)", "tec_assunto": "Da Falsidade de Títulos e Outros Papéis Públicos (arts. 293 a 295) / Da Falsidade Documental (arts. 296 a 305)", "tec_qtd": 156, "rank": 3, "prioridade": "P2 — Média Incidência", "peso_materia": 11.6, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_15", "tipo": "Específico", "materia": "Direito Penal", "assunto": "Código Penal – Arts. 307, 308 e 311-A (Outras falsidades e fraudes em certames de interesse público)", "tec_assunto": "Falsa Identidade (arts. 307 a 308) / Fraudes em Certames de Interesse Público (art. 311-A)", "tec_qtd": 27, "rank": 5, "prioridade": "P3 — Baixa Incidência", "peso_materia": 2.0, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_16", "tipo": "Específico", "materia": "Direito Penal", "assunto": "Código Penal – Arts. 312 a 317 (Crimes praticados por funcionário público contra a administração em geral - parte 1)", "tec_assunto": "Dos Crimes Praticados por Funcionário Público contra a Administração em Geral (arts. 312 a 327)", "tec_qtd": 471, "rank": 2, "prioridade": "P1 — Alta Incidência", "peso_materia": 35.1, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_17", "tipo": "Específico", "materia": "Direito Penal", "assunto": "Código Penal – Arts. 319 a 333 (Crimes praticados por funcionário público e por particular contra a administração)", "tec_assunto": "Dos Crimes Praticados por Funcionário Público (arts. 312 a 327) / Dos Crimes Praticados por Particular contra a Administração (arts. 328 a 337-A)", "tec_qtd": 564, "rank": 1, "prioridade": "P1 — Alta Incidência", "peso_materia": 42.0, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_18", "tipo": "Específico", "materia": "Direito Penal", "assunto": "Código Penal – Arts. 336 e 337 (Inutilização de edital/sinal e subtração/inutilização de livro ou documento)", "tec_assunto": "Inutilização de Edital ou de Sinal (art. 336) / Subtração ou Inutilização de Livro ou Documento (art. 337)", "tec_qtd": 5, "rank": 7, "prioridade": "P3 — Baixa Incidência", "peso_materia": 0.4, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_19", "tipo": "Específico", "materia": "Direito Penal", "assunto": "Código Penal – Arts. 339 a 347 (Crimes contra a Administração da Justiça - parte 1)", "tec_assunto": "Dos Crimes contra a Administração da Justiça (arts. 338 a 359)", "tec_qtd": 104, "rank": 4, "prioridade": "P2 — Média Incidência", "peso_materia": 7.7, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_20", "tipo": "Específico", "materia": "Direito Penal", "assunto": "Código Penal – Arts. 357 e 359 (Exploração de prestígio e desobediência a decisão judicial sobre perda/suspensão de direito)", "tec_assunto": "Exploração de Prestígio (art. 357) / Desobediência a Decisão Judicial sobre Perda ou Suspensão de Direito (art. 359)", "tec_qtd": 15, "rank": 6, "prioridade": "P3 — Baixa Incidência", "peso_materia": 1.1, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_21", "tipo": "Específico", "materia": "Direito Processual Penal", "assunto": "Código de Processo Penal – Arts. 251 a 258 (Do Juiz, do Ministério Público)", "tec_assunto": "Do Juiz (arts. 251 a 256) / Do Ministério Público (arts. 257 a 258)", "tec_qtd": 55, "rank": 5, "prioridade": "P2 — Média Incidência", "peso_materia": 7.8, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_22", "tipo": "Específico", "materia": "Direito Processual Penal", "assunto": "Código de Processo Penal – Arts. 261 a 267 e 274 (Dos Acusados, Defensores e Auxiliares da Justiça)", "tec_assunto": "Do Acusado e seu Defensor (arts. 259 a 267) / Dos Auxiliares da Justiça (arts. 274 a 281)", "tec_qtd": 32, "rank": 6, "prioridade": "P3 — Baixa Incidência", "peso_materia": 4.6, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_23", "tipo": "Específico", "materia": "Direito Processual Penal", "assunto": "Código de Processo Penal – Arts. 351 a 372 (Das Citações e Intimações)", "tec_assunto": "Da Comunicação dos Atos Processuais (arts. 351 a 372 do CPP)", "tec_qtd": 73, "rank": 4, "prioridade": "P2 — Média Incidência", "peso_materia": 10.4, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_24", "tipo": "Específico", "materia": "Direito Processual Penal", "assunto": "Código de Processo Penal – Arts. 394 a 497 (Da Instrução Criminal e do Procedimento do Tribunal do Júri)", "tec_assunto": "Do Procedimento Comum Ordinário (arts. 381 a 405) / Procedimento dos Crimes da Competência do Tribunal do Júri (arts. 406 a 497)", "tec_qtd": 150, "rank": 2, "prioridade": "P1 — Alta Incidência", "peso_materia": 21.4, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_25", "tipo": "Específico", "materia": "Direito Processual Penal", "assunto": "Código de Processo Penal – Arts. 531 a 538 (Do Procedimento Sumário)", "tec_assunto": "Do Procedimento Comum Sumário (arts. 531 a 538 do CPP)", "tec_qtd": 8, "rank": 7, "prioridade": "P3 — Baixa Incidência", "peso_materia": 1.1, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_26", "tipo": "Específico", "materia": "Direito Processual Penal", "assunto": "Código de Processo Penal – Arts. 541 a 548 (Do Processo de Restauração de Autos Extraviados ou Destruídos)", "tec_assunto": "Do Processo de Restauração de Autos Extraviados ou Destruídos (arts. 541 a 548 do CPP)", "tec_qtd": 2, "rank": 8, "prioridade": "P3 — Baixa Incidência", "peso_materia": 0.3, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_27", "tipo": "Específico", "materia": "Direito Processual Penal", "assunto": "Código de Processo Penal – Arts. 574 a 667 (Dos Recursos em Geral e do Habeas Corpus)", "tec_assunto": "Recursos e Sucedâneos Recursais Criminais", "tec_qtd": 264, "rank": 1, "prioridade": "P1 — Alta Incidência", "peso_materia": 37.7, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_28", "tipo": "Específico", "materia": "Direito Processual Penal", "assunto": "Lei nº 9.099/1995 (Juizados Especiais Criminais) – Arts. 60 a 83, 88 e 89", "tec_assunto": "Lei nº 9.099/1995 - Juizados Especiais Criminais (em Legislação Penal e Processual Penal Especial)", "tec_qtd": 117, "rank": 3, "prioridade": "P1 — Alta Incidência", "peso_materia": 16.7, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_29", "tipo": "Específico", "materia": "Direito Processual Civil", "assunto": "Código de Processo Civil – Arts. 144 a 155 (Dos Impedimentos, da Suspeição e dos Auxiliares da Justiça)", "tec_assunto": "Dos Impedimentos e da Suspeição (arts. 144 a 148) / Dos Auxiliares da Justiça (arts. 149 a 175)", "tec_qtd": 13, "rank": 6, "prioridade": "P3 — Baixa Incidência", "peso_materia": 1.5, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_30", "tipo": "Específico", "materia": "Direito Processual Civil", "assunto": "Código de Processo Civil – Arts. 188 a 275 (Dos Atos Processuais, Prazos, Comunicações e Nulidades)", "tec_assunto": "Dos Atos Processuais (arts. 188 a 293)", "tec_qtd": 106, "rank": 3, "prioridade": "P2 — Média Incidência", "peso_materia": 12.4, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_31", "tipo": "Específico", "materia": "Direito Processual Civil", "assunto": "Código de Processo Civil – Arts. 294 a 311 (Da Tutela Provisória)", "tec_assunto": "Da Tutela Provisória (arts. 294 a 311)", "tec_qtd": 73, "rank": 4, "prioridade": "P2 — Média Incidência", "peso_materia": 8.5, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_32", "tipo": "Específico", "materia": "Direito Processual Civil", "assunto": "Código de Processo Civil – Arts. 318 a 538 (Do Procedimento Comum e do Cumprimento de Sentença)", "tec_assunto": "Do Procedimento Comum (arts. 318 a 512) / Do Cumprimento da Sentença (arts. 513 a 538)", "tec_qtd": 451, "rank": 1, "prioridade": "P1 — Alta Incidência", "peso_materia": 52.7, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_33", "tipo": "Específico", "materia": "Direito Processual Civil", "assunto": "Código de Processo Civil – Arts. 994 a 1026 (Dos Recursos: Disposições Gerais, Apelação, Agravo e Embargos de Declaração)", "tec_assunto": "Dos Recursos (arts. 994 a 1.044)", "tec_qtd": 135, "rank": 2, "prioridade": "P1 — Alta Incidência", "peso_materia": 15.8, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_34", "tipo": "Específico", "materia": "Direito Processual Civil", "assunto": "Lei nº 9.099/1995 (Juizados Especiais Cíveis) – Arts. 3º ao 19", "tec_assunto": "Lei nº 9.099/1995 - Juizados Especiais Cíveis (em Legislação Civil e Processual Civil Especial)", "tec_qtd": 9, "rank": 7, "prioridade": "P3 — Baixa Incidência", "peso_materia": 1.1, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_35", "tipo": "Específico", "materia": "Direito Processual Civil", "assunto": "Lei nº 12.153/2009 (Juizados Especiais da Fazenda Pública) – Integral", "tec_assunto": "Lei nº 12.153/2009 - Juizados Especiais da Fazenda Pública (em Legislação Civil e Processual Civil Especial)", "tec_qtd": 68, "rank": 5, "prioridade": "P2 — Média Incidência", "peso_materia": 8.0, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_36", "tipo": "Específico", "materia": "Direito Constitucional", "assunto": "Constituição Federal – Título II, Capítulos I, II e III (Direitos e Deveres Individuais e Coletivos, Direitos Sociais e Nacionalidade)", "tec_assunto": "Dos Direitos e Garantias Fundamentais (arts. 5º a 17 da CF/1988)", "tec_qtd": 386, "rank": 1, "prioridade": "P1 — Alta Incidência", "peso_materia": 82.8, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_37", "tipo": "Específico", "materia": "Direito Constitucional", "assunto": "Constituição Federal – Título III, Capítulo VII, Seções I e II (Da Administração Pública e dos Servidores Públicos)", "tec_assunto": "Administração Pública (arts. 37 a 43 da CF/1988)", "tec_qtd": 72, "rank": 2, "prioridade": "P1 — Alta Incidência", "peso_materia": 15.5, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_38", "tipo": "Específico", "materia": "Direito Constitucional", "assunto": "Constituição Federal – Artigo 92 (Órgãos do Poder Judiciário)", "tec_assunto": "Órgãos do Poder Judiciário (art. 92 da CF/1988)", "tec_qtd": 8, "rank": 3, "prioridade": "P3 — Baixa Incidência", "peso_materia": 1.7, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_39", "tipo": "Específico", "materia": "Direito Administrativo", "assunto": "Estatuto dos Funcionários Públicos Civis do Estado de SP (Lei nº 10.261/68) – Arts. 1º a 86", "tec_assunto": "Disposições Preliminares (arts. 1º a 10) / Provimento, Exercício e Vacância (arts. 11 a 86) (em Direito Administrativo Estadual e do DF)", "tec_qtd": 85, "rank": 3, "prioridade": "P2 — Média Incidência", "peso_materia": 11.0, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_40", "tipo": "Específico", "materia": "Direito Administrativo", "assunto": "Estatuto dos Funcionários Públicos Civis do Estado de SP (Lei nº 10.261/68) – Arts. 171 a 175 (Do Direito de Petição)", "tec_assunto": "Das Acumulações Remuneradas (arts. 171 a 175) (em Direito Administrativo Estadual e do DF)", "tec_qtd": 5, "rank": 4, "prioridade": "P3 — Baixa Incidência", "peso_materia": 0.6, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_41", "tipo": "Específico", "materia": "Direito Administrativo", "assunto": "Estatuto dos Funcionários Públicos Civis do Estado de SP (Lei nº 10.261/68) – Arts. 239 a 323", "tec_assunto": "Deveres, Proibições, Responsabilidades, Penalidades e Procedimento Disciplinar (em Direito Administrativo Estadual e do DF)", "tec_qtd": 247, "rank": 2, "prioridade": "P1 — Alta Incidência", "peso_materia": 32.0, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_42", "tipo": "Específico", "materia": "Direito Administrativo", "assunto": "Lei Federal nº 8.429/92 (Lei de Improbidade Administrativa) – Integral", "tec_assunto": "Improbidade Administrativa (Lei nº 8.429/1992) (em Direito Administrativo - Doutrina e Leis Federais)", "tec_qtd": 435, "rank": 1, "prioridade": "P1 — Alta Incidência", "peso_materia": 56.3, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_43", "tipo": "Específico", "materia": "Legislação Interna", "assunto": "Resolução TJSP nº 850/2021 (Regulamenta o teletrabalho no âmbito do TJSP)", "tec_assunto": "Resolução TJSP nº 850/2021 - Regulamento o Teletrabalho no Âmbito do TJ-SP (em Legislação Específica dos Tribunais Estaduais)", "tec_qtd": 31, "rank": 7, "prioridade": "P2 — Média Incidência", "peso_materia": 6.5, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_44", "tipo": "Específico", "materia": "Legislação Interna", "assunto": "Resolução TJSP nº 963/2025 (Dispõe sobre a governança e utilização do sistema eproc no TJSP)", "tec_assunto": "Resolução TJSP nº 963/2025 - Governança e Utilização do Sistema EPROC (em Legislação Específica dos Tribunais Estaduais)", "tec_qtd": 31, "rank": 8, "prioridade": "P2 — Média Incidência", "peso_materia": 6.5, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_45", "tipo": "Específico", "materia": "Legislação Interna", "assunto": "Lei Complementar nº 1.111/2010 (Plano de Cargos e Carreiras dos servidores do TJSP)", "tec_assunto": "Lei Complementar nº 1.111/2010 - Plano de Cargos e Carreiras dos Servidores do TJSP (em Legislação Específica dos Tribunais Estaduais)", "tec_qtd": 32, "rank": 6, "prioridade": "P2 — Média Incidência", "peso_materia": 6.8, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_46", "tipo": "Específico", "materia": "Legislação Interna", "assunto": "Regimento Interno do Tribunal de Justiça de São Paulo", "tec_assunto": "Regimento Interno do TJSP (em Legislação Específica dos Tribunais Estaduais)", "tec_qtd": 108, "rank": 1, "prioridade": "P1 — Alta Incidência", "peso_materia": 22.8, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_47", "tipo": "Específico", "materia": "Legislação Interna", "assunto": "Normas da Corregedoria Geral da Justiça – Tomo I, Cap. II: Seção I (Subseções I e II)", "tec_assunto": "Tomo I - Capítulo II: Seção I - Subseções I e II (arts. 5º a 18 das NSCJSP)", "tec_qtd": 43, "rank": 5, "prioridade": "P2 — Média Incidência", "peso_materia": 9.1, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_48", "tipo": "Específico", "materia": "Legislação Interna", "assunto": "Normas da Corregedoria Geral da Justiça – Tomo I, Cap. III: Seções I, II, V, VI e VII", "tec_assunto": "Tomo I - Capítulo III: Seções I, II, III, V, VI e VII (arts. 26 a 34, 46 a 86 das NSCJSP)", "tec_qtd": 58, "rank": 3, "prioridade": "P2 — Média Incidência", "peso_materia": 12.2, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_49", "tipo": "Específico", "materia": "Legislação Interna", "assunto": "Normas da Corregedoria Geral da Justiça – Tomo I, Cap. III: Seção VIII (Subseções I, II e III)", "tec_assunto": "Tomo I - Capítulo III: Seção VIII - Subseções I, II e III (arts. 87 a 99 das NSCJSP)", "tec_qtd": 23, "rank": 9, "prioridade": "P3 — Baixa Incidência", "peso_materia": 4.9, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_50", "tipo": "Específico", "materia": "Legislação Interna", "assunto": "Normas da Corregedoria Geral da Justiça – Tomo I, Cap. III: Seções IX a XIX", "tec_assunto": "Tomo I - Capítulo III: Seções IX a XV (41) e Seções XVII a XIX (56) das NSCJSP", "tec_qtd": 97, "rank": 2, "prioridade": "P1 — Alta Incidência", "peso_materia": 20.5, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_51", "tipo": "Específico", "materia": "Legislação Interna", "assunto": "Normas da Corregedoria Geral da Justiça – Tomo I, Cap. XI: Seções I a VII", "tec_assunto": "Tomo I - Capítulo XI: Seções I, IV e V (7) e Seção VI (44) das NSCJSP", "tec_qtd": 51, "rank": 4, "prioridade": "P2 — Média Incidência", "peso_materia": 10.8, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_52", "tipo": "Geral", "materia": "Atualidades", "assunto": "1. Fatos políticos, econômicos, sociais e culturais (nacionais e internacionais) a partir do 1º semestre de 2026", "tec_assunto": "Atualidades e Conhecimentos Gerais (Cultura, Política, Economia e Sociedade)", "tec_qtd": 441, "rank": 1, "prioridade": "P1 — Alta Incidência", "peso_materia": 81.1, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_53", "tipo": "Geral", "materia": "Atualidades", "assunto": "2. Estatuto da Pessoa com Deficiência (Lei nº 13.146/2015) – Arts. 1º ao 13 e 34 ao 38", "tec_assunto": "Lei nº 13.146/2015 - Estatuto da Pessoa com Deficiência (em Direitos Humanos)", "tec_qtd": 103, "rank": 2, "prioridade": "P1 — Alta Incidência", "peso_materia": 18.9, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_54", "tipo": "Geral", "materia": "Matemática", "assunto": "1. Operações com números reais", "tec_assunto": "Conjuntos (Números Naturais, Racionais e Reais)", "tec_qtd": 79, "rank": 5, "prioridade": "P2 — Média Incidência", "peso_materia": 6.6, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_55", "tipo": "Geral", "materia": "Matemática", "assunto": "2. Mínimo múltiplo comum (MMC) e máximo divisor comum (MDC)", "tec_assunto": "Divisibilidade, Números Primos, Fatores Primos, Divisor e Múltiplo Comum (MMC)", "tec_qtd": 75, "rank": 6, "prioridade": "P2 — Média Incidência", "peso_materia": 6.3, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_56", "tipo": "Geral", "materia": "Matemática", "assunto": "3. Razão e proporção", "tec_assunto": "Proporções. Grandezas Proporcionais. Divisão em Partes Proporcionais", "tec_qtd": 49, "rank": 11, "prioridade": "P3 — Baixa Incidência", "peso_materia": 4.1, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_57", "tipo": "Geral", "materia": "Matemática", "assunto": "4. Porcentagem", "tec_assunto": "Porcentagem", "tec_qtd": 75, "rank": 7, "prioridade": "P2 — Média Incidência", "peso_materia": 6.3, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_58", "tipo": "Geral", "materia": "Matemática", "assunto": "5. Regra de três simples e composta", "tec_assunto": "Regra de Três (Simples e Composta)", "tec_qtd": 96, "rank": 3, "prioridade": "P2 — Média Incidência", "peso_materia": 8.0, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_59", "tipo": "Geral", "materia": "Matemática", "assunto": "6. Média aritmética simples e ponderada", "tec_assunto": "Média (Média para Dados não Agrupados e Média Ponderada) (em Estatística)", "tec_qtd": 68, "rank": 9, "prioridade": "P3 — Baixa Incidência", "peso_materia": 5.7, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_60", "tipo": "Geral", "materia": "Matemática", "assunto": "7. Juros simples", "tec_assunto": "Juros Simples (em Matemática Financeira)", "tec_qtd": 21, "rank": 13, "prioridade": "P3 — Baixa Incidência", "peso_materia": 1.8, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_61", "tipo": "Geral", "materia": "Matemática", "assunto": "8. Equação do 1º e 2º graus", "tec_assunto": "Equações (1º Grau e 2º Grau / Biquadradas)", "tec_qtd": 93, "rank": 4, "prioridade": "P2 — Média Incidência", "peso_materia": 7.8, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_62", "tipo": "Geral", "materia": "Matemática", "assunto": "9. Sistema de equações do 1º grau", "tec_assunto": "Sistemas Lineares (em Álgebra Linear Elementar)", "tec_qtd": 28, "rank": 12, "prioridade": "P3 — Baixa Incidência", "peso_materia": 2.3, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_63", "tipo": "Geral", "materia": "Matemática", "assunto": "10. Relação entre grandezas: tabelas e gráficos", "tec_assunto": "Interpretação de Gráficos e Tabelas", "tec_qtd": 56, "rank": 10, "prioridade": "P3 — Baixa Incidência", "peso_materia": 4.7, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_64", "tipo": "Geral", "materia": "Matemática", "assunto": "11. Sistemas de medidas usuais", "tec_assunto": "Unidades de Medida (Distância, Massa, Volume, Tempo, etc)", "tec_qtd": 74, "rank": 8, "prioridade": "P2 — Média Incidência", "peso_materia": 6.2, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_65", "tipo": "Geral", "materia": "Matemática", "assunto": "12. Noções de geometria: forma, perímetro, área, volume, ângulo, teorema de Pitágoras", "tec_assunto": "Geometria Plana e Geometria Espacial", "tec_qtd": 258, "rank": 1, "prioridade": "P1 — Alta Incidência", "peso_materia": 21.6, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_66", "tipo": "Geral", "materia": "Matemática", "assunto": "13. Resolução de situações-problema", "tec_assunto": "Proporcionalidade / Equações / Outras Questões de Matemática", "tec_qtd": 222, "rank": 2, "prioridade": "P1 — Alta Incidência", "peso_materia": 18.6, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_67", "tipo": "Geral", "materia": "Informática", "assunto": "1. MS-Windows 10 ou superior (pastas, diretórios, arquivos, atalhos, área de trabalho/transferência, manipulação, menus, programas)", "tec_assunto": "Sistemas Operacionais (Conceitos Gerais e Windows 10/11)", "tec_qtd": 124, "rank": 3, "prioridade": "P1 — Alta Incidência", "peso_materia": 18.6, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_68", "tipo": "Geral", "materia": "Informática", "assunto": "2. MS-Word / Microsoft 365 (estrutura, edição/formatação, cabeçalhos, parágrafos, fontes, colunas, marcadores, tabelas, impressão, quebras, numeração, legendas, índices, objetos, campos predefinidos, caixas de texto)", "tec_assunto": "Editores de Texto - Word (2016 a 2024 e 365)", "tec_qtd": 20, "rank": 6, "prioridade": "P3 — Baixa Incidência", "peso_materia": 3.0, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_69", "tipo": "Geral", "materia": "Informática", "assunto": "3. MS-Excel / Microsoft 365 (planilhas, células, linhas, colunas, pastas, gráficos, tabelas, fórmulas, funções, macros, impressão, objetos, campos, quebras, numeração, dados externos, classificação)", "tec_assunto": "Planilhas Eletrônicas - Excel (2016 a 2024 e 365)", "tec_qtd": 23, "rank": 5, "prioridade": "P3 — Baixa Incidência", "peso_materia": 3.4, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_70", "tipo": "Geral", "materia": "Informática", "assunto": "4. Correio Eletrônico (uso, preparo e envio de mensagens, anexação de arquivos)", "tec_assunto": "Correio Eletrônico (E-mail)", "tec_qtd": 188, "rank": 2, "prioridade": "P1 — Alta Incidência", "peso_materia": 28.2, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_71", "tipo": "Geral", "materia": "Informática", "assunto": "5. Internet (navegação, URL, links, sites, busca e impressão de páginas)", "tec_assunto": "Conceitos de Internet / Navegadores / Sites de Busca", "tec_qtd": 257, "rank": 1, "prioridade": "P1 — Alta Incidência", "peso_materia": 38.5, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_72", "tipo": "Geral", "materia": "Informática", "assunto": "6. MS Teams (chats, chamadas de áudio/vídeo, grupos, trabalho em equipe com Word/Excel/PowerPoint/SharePoint/OneNote, agendamento e gravação de reuniões)", "tec_assunto": "Microsoft Teams (em Informática) + Sharepoint (em TI - Gestão e Governança de TI)", "tec_qtd": 45, "rank": 4, "prioridade": "P2 — Média Incidência", "peso_materia": 6.7, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_73", "tipo": "Geral", "materia": "Informática", "assunto": "7. OneDrive (armazenamento e compartilhamento de arquivos)", "tec_assunto": "Nuvens Microsoft (OneDrive e Azure)", "tec_qtd": 10, "rank": 7, "prioridade": "P3 — Baixa Incidência", "peso_materia": 1.5, "como_executar": "Estudo direcionado / reta final: bateria rápida de questões TEC comentadas + revisão pontual de letra de lei.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_74", "tipo": "Geral", "materia": "Raciocínio Lógico", "assunto": "1. Estrutura lógica das relações arbitrárias entre pessoas, lugares, coisas e eventos fictícios", "tec_assunto": "Associação de Informações", "tec_qtd": 75, "rank": 3, "prioridade": "P2 — Média Incidência", "peso_materia": 12.6, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_75", "tipo": "Geral", "materia": "Raciocínio Lógico", "assunto": "2. Dedução de novas informações e avaliação das condições usadas para estabelecer a estrutura das relações", "tec_assunto": "Lógica de Argumentação", "tec_qtd": 150, "rank": 2, "prioridade": "P1 — Alta Incidência", "peso_materia": 25.2, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_76", "tipo": "Geral", "materia": "Raciocínio Lógico", "assunto": "3. Sequências numéricas e figurais (regularidades e elemento de uma dada posição)", "tec_assunto": "Sequências de Números, Figuras, Letras e Palavras", "tec_qtd": 75, "rank": 4, "prioridade": "P2 — Média Incidência", "peso_materia": 12.6, "como_executar": "Rodízio alternado: 1 tópico por etapa da matéria no ciclo, intercalando leitura/lei seca e questões TEC.", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}, {"id": "t_77", "tipo": "Geral", "materia": "Raciocínio Lógico", "assunto": "4. Estruturas lógicas, lógicas de argumentação e diagramas lógicos", "tec_assunto": "Lógica de Proposições e Lógica de Argumentação", "tec_qtd": 296, "rank": 1, "prioridade": "P1 — Alta Incidência", "peso_materia": 49.7, "como_executar": "Estudo contínuo: toda vez que a matéria entrar no ciclo (teoria enxuta/lei seca + bateria de questões TEC).", "status": "Não iniciado", "resolvidas": 0, "acertos": 0}], "historico": [], "cicloNumero": 1, "metaDiariaMin": 120};
+const STORAGE_KEY = 'tjsp_2026_ciclo_app_v1';
+
+let appState = null;
+let fileHandle = null; // File System Access API handle (Google Drive Desktop / Files)
+let googleAccessToken = null;
+let googleDriveFileId = null;
+
+// Timer variables
+let timerSeconds = 50 * 60;
+let timerInitialSeconds = 50 * 60;
+let timerInterval = null;
+let timerRunning = false;
+
+// IndexedDB helper to persist FileHandle across reloads
+function openIDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('tjsp_drive_sync_db', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('handles');
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function saveFileHandleToIDB(handle) {
+  try {
+    const db = await openIDB();
+    const tx = db.transaction('handles', 'readwrite');
+    tx.objectStore('handles').put(handle, 'driveJsonHandle');
+  } catch (e) { console.warn('IDB save skipped', e); }
+}
+
+async function loadFileHandleFromIDB() {
+  try {
+    const db = await openIDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction('handles', 'readonly');
+      const req = tx.objectStore('handles').get('driveJsonHandle');
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+  } catch (e) { return null; }
+}
+
+// Initialize State
+async function initApp() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try {
+      appState = JSON.parse(saved);
+    } catch (e) {
+      appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+  } else {
+    appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  }
+
+  // Restore saved Google Client ID if any
+  const savedClientId = localStorage.getItem('tjsp_google_client_id');
+  if (savedClientId) {
+    document.getElementById('googleClientIdInput').value = savedClientId;
+  }
+
+  // Check if a Drive FileHandle was previously linked
+  if ('showSaveFilePicker' in window) {
+    const handle = await loadFileHandleFromIDB();
+    if (handle) {
+      fileHandle = handle;
+      document.getElementById('fsApiStatus').textContent = `Arquivo vinculado: ${handle.name} (clique para reativar permissão se necessário)`;
+      updateSyncBadge('warn', `Drive vinculado (${handle.name})`);
+      try {
+        const perm = await handle.queryPermission({ mode: 'readwrite' });
+        if (perm === 'granted') {
+          await syncFromFileHandle();
+        }
+      } catch (e) {}
+    }
+  }
+
+  populateSubjectFilters();
+  renderAll();
+  setTimerToNextStage();
+}
+
+function updateSyncBadge(status, text) {
+  const dot = document.getElementById('syncDot');
+  const label = document.getElementById('syncStatusText');
+  dot.className = 'dot' + (status === 'warn' ? ' warn' : status === 'syncing' ? ' syncing' : '');
+  label.textContent = text;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// Auto-save everywhere
+async function persistState(silent = false) {
+  appState.lastUpdated = new Date().toISOString();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  updateSyncBadge('syncing', 'Salvando...');
+
+  let cloudSynced = false;
+
+  // 1. Write to linked File System handle (Google Drive folder)
+  if (fileHandle) {
+    try {
+      const perm = await fileHandle.queryPermission({ mode: 'readwrite' });
+      if (perm === 'granted') {
+        const writable = await fileHandle.createWritable();
+        await writable.write(JSON.stringify(appState, null, 2));
+        await writable.close();
+        cloudSynced = true;
+      }
+    } catch (e) {
+      console.warn('Erro ao gravar no arquivo do Drive:', e);
+    }
+  }
+
+  // 2. Write to Google Drive REST API if OAuth connected
+  if (googleAccessToken && googleDriveFileId) {
+    try {
+      await uploadToGoogleDriveAPI();
+      cloudSynced = true;
+    } catch (e) {
+      console.warn('Erro na API do Google Drive:', e);
+    }
+  }
+
+  if (cloudSynced) {
+    updateSyncBadge('ok', 'Sincronizado na Nuvem ✓');
+    document.getElementById('btnCloudSync').classList.add('drive-connected');
+  } else if (fileHandle) {
+    updateSyncBadge('warn', 'Clique em Nuvem p/ confirmar');
+  } else {
+    updateSyncBadge('ok', 'Salvo automaticamente');
+  }
+
+  if (!silent) showToast(cloudSynced ? '☁️ Salvo e sincronizado no Drive!' : '✓ Progresso salvo automaticamente');
+}
+
+// File System Access API (Google Drive Desktop / Files app)
+async function connectLocalDriveFile() {
+  if (!('showSaveFilePicker' in window)) {
+    alert('Seu navegador atual (ex.: Safari iOS) não permite gravação direta silenciosa em pasta. Use a Opção 2 (API Google Drive) ou os botões de Backup/Restaurar na aba Histórico.');
+    return;
+  }
+  try {
+    const handle = await window.showSaveFilePicker({
+      suggestedName: 'progresso_tjsp_2026.json',
+      types: [{ description: 'JSON Dados TJSP', accept: { 'application/json': ['.json'] } }]
+    });
+    fileHandle = handle;
+    await saveFileHandleToIDB(handle);
+    document.getElementById('fsApiStatus').textContent = `✓ Conectado a: ${handle.name}`;
+    await persistState(false);
+    closeModal('cloudModal');
+  } catch (e) {
+    if (e.name !== 'AbortError') alert('Não foi possível vincular o arquivo: ' + e.message);
+  }
+}
+
+async function openExistingDriveFile() {
+  if (!('showOpenFilePicker' in window)) {
+    document.getElementById('importFileInput').click();
+    return;
+  }
+  try {
+    const [handle] = await window.showOpenFilePicker({
+      types: [{ description: 'JSON Dados TJSP', accept: { 'application/json': ['.json'] } }]
+    });
+    fileHandle = handle;
+    await saveFileHandleToIDB(handle);
+    await syncFromFileHandle();
+    document.getElementById('fsApiStatus').textContent = `✓ Conectado e carregado: ${handle.name}`;
+    closeModal('cloudModal');
+  } catch (e) {
+    if (e.name !== 'AbortError') alert('Erro ao abrir arquivo: ' + e.message);
+  }
+}
+
+async function syncFromFileHandle() {
+  if (!fileHandle) return;
+  const perm = await fileHandle.requestPermission({ mode: 'readwrite' });
+  if (perm !== 'granted') return;
+  const file = await fileHandle.getFile();
+  const text = await file.text();
+  if (text && text.trim().startsWith('{')) {
+    const parsed = JSON.parse(text);
+    if (parsed.ciclo && parsed.topicos) {
+      appState = parsed;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      populateSubjectFilters();
+      renderAll();
+      updateSyncBadge('ok', 'Atualizado do Drive ✓');
+      document.getElementById('btnCloudSync').classList.add('drive-connected');
+      showToast('☁️ Dados carregados do Google Drive!');
+    }
+  }
+}
+
+// Optional Google Drive REST API OAuth
+function connectGoogleOAuth() {
+  const clientId = document.getElementById('googleClientIdInput').value.trim();
+  if (!clientId) {
+    alert('Cole o seu Google OAuth Client ID primeiro.');
+    return;
+  }
+  localStorage.setItem('tjsp_google_client_id', clientId);
+  const script = document.createElement('script');
+  script.src = 'https://accounts.google.com/gsi/client';
+  script.onload = () => {
+    const client = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: 'https://www.googleapis.com/auth/drive.file',
+      callback: async (resp) => {
+        if (resp.access_token) {
+          googleAccessToken = resp.access_token;
+          await initGoogleDriveFileAPI();
+          closeModal('cloudModal');
+        }
+      }
+    });
+    client.requestAccessToken();
+  };
+  document.head.appendChild(script);
+}
+
+async function initGoogleDriveFileAPI() {
+  const q = encodeURIComponent("name='progresso_tjsp_2026.json' and trashed=false");
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
+    headers: { Authorization: `Bearer ${googleAccessToken}` }
+  });
+  const data = await res.json();
+  if (data.files && data.files.length > 0) {
+    googleDriveFileId = data.files[0].id;
+    const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${googleDriveFileId}?alt=media`, {
+      headers: { Authorization: `Bearer ${googleAccessToken}` }
+    });
+    const remoteState = await fileRes.json();
+    if (remoteState && remoteState.ciclo) {
+      appState = remoteState;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      renderAll();
+    }
+  } else {
+    const metadata = { name: 'progresso_tjsp_2026.json', mimeType: 'application/json' };
+    const form = new FormData();
+    form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+    form.append('file', new Blob([JSON.stringify(appState)], { type: 'application/json' }));
+    const createRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${googleAccessToken}` },
+      body: form
+    });
+    const created = await createRes.json();
+    googleDriveFileId = created.id;
+  }
+  updateSyncBadge('ok', 'Google Drive Conectado ✓');
+  document.getElementById('btnCloudSync').classList.add('drive-connected');
+  showToast('☁️ Conectado ao Google Drive!');
+}
+
+async function uploadToGoogleDriveAPI() {
+  await fetch(`https://www.googleapis.com/upload/drive/v3/files/${googleDriveFileId}?uploadType=media`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${googleAccessToken}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(appState)
+  });
+}
+
+// Manual JSON Export / Import
+function exportBackupJSON() {
+  const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `TJSP_2026_Backup_Ciclo_${appState.cicloNumero}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importBackupJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed.ciclo && parsed.topicos) {
+        appState = parsed;
+        populateSubjectFilters();
+        renderAll();
+        await persistState(false);
+      } else {
+        alert('Arquivo JSON inválido.');
+      }
+    } catch (err) {
+      alert('Erro ao ler JSON: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// Navigation
+function switchTab(tabName) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === `tab-${tabName}`));
+}
+
+function populateSubjectFilters() {
+  const materias = [...new Set([
+    ...appState.ciclo.map(c => c.materia),
+    ...appState.topicos.map(t => t.materia)
+  ])].sort();
+
+  const selCiclo = document.getElementById('filterCicloMateria');
+  const curCiclo = selCiclo.value;
+  selCiclo.innerHTML = '<option value="all">Todas as matérias</option>' +
+    materias.map(m => `<option value="${m}">${m}</option>`).join('');
+  if (materias.includes(curCiclo)) selCiclo.value = curCiclo;
+
+  const selEdital = document.getElementById('filterEditalMateria');
+  const curEdital = selEdital.value;
+  selEdital.innerHTML = '<option value="all">Todas as matérias</option>' +
+    [...new Set(appState.topicos.map(t => t.materia))].sort().map(m => `<option value="${m}">${m}</option>`).join('');
+  if (curEdital) selEdital.value = curEdital;
+}
+
+// Render KPIs
+function renderKPIs() {
+  const totalEtapas = appState.ciclo.length;
+  const doneEtapas = appState.ciclo.filter(c => c.concluida).length;
+  const totalMin = appState.ciclo.reduce((acc, c) => acc + (Number(c.duracao) || 50), 0);
+  const doneMin = appState.ciclo.filter(c => c.concluida).reduce((acc, c) => acc + (Number(c.duracao) || 50), 0);
+
+  const fmtMin = (m) => `${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}`;
+
+  document.getElementById('kpiCicloNum').textContent = appState.cicloNumero || 1;
+  document.getElementById('kpiCicloDone').textContent = doneEtapas;
+  document.getElementById('kpiCicloTotal').textContent = totalEtapas;
+  document.getElementById('kpiCicloHoras').textContent = `${fmtMin(doneMin)} de ${fmtMin(totalMin)}`;
+  const pctCiclo = totalEtapas ? Math.round((doneEtapas / totalEtapas) * 100) : 0;
+  document.getElementById('kpiCicloBar').style.width = `${pctCiclo}%`;
+
+  document.getElementById('headerSubtitle').textContent =
+    `Ciclo #${appState.cicloNumero || 1} • ${totalEtapas} etapas (${fmtMin(totalMin)}) • Sincronização automática`;
+
+  // Edital KPIs
+  const totalTopicos = appState.topicos.length;
+  const doneTopicos = appState.topicos.filter(t => t.status === 'Concluído').length;
+  const pctEdital = totalTopicos ? Math.round((doneTopicos / totalTopicos) * 100) : 0;
+  document.getElementById('kpiEditalPct').textContent = pctEdital;
+  document.getElementById('kpiEditalDone').textContent = doneTopicos;
+  document.getElementById('kpiEditalTotal').textContent = totalTopicos;
+  document.getElementById('kpiEditalBar').style.width = `${pctEdital}%`;
+
+  // Questões KPIs
+  const totalQ = appState.topicos.reduce((acc, t) => acc + (Number(t.resolvidas) || 0), 0);
+  const totalA = appState.topicos.reduce((acc, t) => acc + (Number(t.acertos) || 0), 0);
+  const pctAcerto = totalQ > 0 ? Math.round((totalA / totalQ) * 100) : 0;
+  document.getElementById('kpiQuestoes').textContent = totalQ;
+  document.getElementById('kpiAcertoPct').textContent = `${pctAcerto}%`;
+  document.getElementById('kpiAcertoBar').style.width = `${pctAcerto}%`;
+
+  // Next Stage
+  const next = appState.ciclo.find(c => !c.concluida);
+  if (next) {
+    document.getElementById('kpiNextMateria').textContent = next.materia;
+    document.getElementById('kpiNextInfo').textContent = `Etapa ${next.etapa} • ${next.duracao} min`;
+  } else {
+    document.getElementById('kpiNextMateria').textContent = 'Ciclo Concluído! 🎉';
+    document.getElementById('kpiNextInfo').textContent = 'Clique em Fechar Ciclo';
+  }
+}
+
+// Render Ciclo
+function renderCiclo() {
+  const statusFilter = document.getElementById('filterCicloStatus').value;
+  const matFilter = document.getElementById('filterCicloMateria').value;
+  const nextStage = appState.ciclo.find(c => !c.concluida);
+
+  const listEl = document.getElementById('cycleList');
+  const filtered = appState.ciclo.filter(c => {
+    if (statusFilter === 'pending' && c.concluida) return false;
+    if (statusFilter === 'done' && !c.concluida) return false;
+    if (matFilter !== 'all' && c.materia !== matFilter) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div class="kpi-card" style="text-align:center;color:var(--text-muted);">Nenhuma etapa encontrada para este filtro.</div>';
+    return;
+  }
+
+  listEl.innerHTML = filtered.map((item, idx) => {
+    const isNext = nextStage && nextStage.id === item.id;
+    return `
+      <div class="cycle-item ${item.concluida ? 'done' : ''} ${isNext ? 'next-up' : ''}">
+        <button class="check-circle" onclick="toggleStageDone('${item.id}')" title="Marcar como concluída">✓</button>
+        <div class="cycle-body">
+          <div class="cycle-top">
+            <span class="badge">Etapa ${item.etapa}</span>
+            <span class="badge badge-time">⏱ ${item.duracao} min</span>
+            ${item.freq ? `<span class="badge">${item.freq}</span>` : ''}
+            ${item.custom ? `<span class="badge badge-custom">Personalizada</span>` : ''}
+            ${isNext ? `<span class="badge badge-next">▶ Próxima da fila</span>` : ''}
+          </div>
+          <div class="cycle-title">${item.materia}</div>
+          <div class="cycle-desc">${item.foco || 'Estudo dirigido + questões TEC Concursos'}</div>
+        </div>
+        <div class="cycle-actions">
+          <button class="btn btn-outline btn-sm" onclick="loadStageToTimer('${item.id}')" title="Carregar no cronômetro">⏱ Focar</button>
+          <div style="display:flex;gap:4px;">
+            <button class="btn btn-outline btn-sm" onclick="moveStage('${item.id}', -1)" title="Subir">↑</button>
+            <button class="btn btn-outline btn-sm" onclick="moveStage('${item.id}', 1)" title="Descer">↓</button>
+            <button class="btn btn-outline btn-sm" onclick="openEditActivityModal('${item.id}')" title="Editar">✎</button>
+            <button class="btn btn-danger-soft btn-sm" onclick="deleteStage('${item.id}')" title="Excluir">✕</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renumberCiclo() {
+  appState.ciclo.forEach((item, index) => {
+    item.etapa = index + 1;
+  });
+}
+
+async function toggleStageDone(id) {
+  const stage = appState.ciclo.find(c => c.id === id);
+  if (!stage) return;
+  stage.concluida = !stage.concluida;
+  if (stage.concluida) {
+    appState.historico.unshift({
+      data: new Date().toLocaleString('pt-BR'),
+      ciclo: appState.cicloNumero || 1,
+      etapa: stage.etapa,
+      materia: stage.materia,
+      duracao: stage.duracao,
+      foco: stage.foco
+    });
+  }
+  renderAll();
+  setTimerToNextStage();
+  await persistState();
+}
+
+async function moveStage(id, dir) {
+  const index = appState.ciclo.findIndex(c => c.id === id);
+  if (index < 0) return;
+  const target = index + dir;
+  if (target < 0 || target >= appState.ciclo.length) return;
+  const temp = appState.ciclo[index];
+  appState.ciclo[index] = appState.ciclo[target];
+  appState.ciclo[target] = temp;
+  renumberCiclo();
+  renderAll();
+  await persistState(true);
+}
+
+async function deleteStage(id) {
+  if (!confirm('Remover esta etapa do ciclo de estudos?')) return;
+  appState.ciclo = appState.ciclo.filter(c => c.id !== id);
+  renumberCiclo();
+  populateSubjectFilters();
+  renderAll();
+  await persistState();
+}
+
+async function finishCycleAndStartNext() {
+  if (!confirm('Deseja concluir o Ciclo atual e reiniciar todas as etapas como Pendentes para o próximo ciclo?')) return;
+  appState.cicloNumero = (appState.cicloNumero || 1) + 1;
+  appState.ciclo.forEach(c => c.concluida = false);
+  renderAll();
+  setTimerToNextStage();
+  await persistState();
+}
+
+// Add / Edit Activity Modal
+function openAddActivityModal() {
+  document.getElementById('activityModalTitle').textContent = '➕ Acrescentar Atividade no Ciclo';
+  document.getElementById('editActivityId').value = '';
+  document.getElementById('actMateria').value = 'Língua Portuguesa';
+  document.getElementById('customMateriaGroup').style.display = 'none';
+  document.getElementById('actCustomMateria').value = '';
+  document.getElementById('actDuracao').value = 50;
+  document.getElementById('actPosicao').value = 'end';
+  document.getElementById('actFreq').value = 'Extra 1/1';
+  document.getElementById('actFoco').value = '';
+  document.getElementById('activityModal').classList.add('open');
+}
+
+function openEditActivityModal(id) {
+  const item = appState.ciclo.find(c => c.id === id);
+  if (!item) return;
+  document.getElementById('activityModalTitle').textContent = `✎ Editar Etapa ${item.etapa}`;
+  document.getElementById('editActivityId').value = item.id;
+  const select = document.getElementById('actMateria');
+  const exists = [...select.options].some(o => o.value === item.materia);
+  if (exists) {
+    select.value = item.materia;
+    document.getElementById('customMateriaGroup').style.display = 'none';
+  } else {
+    select.value = '__custom__';
+    document.getElementById('customMateriaGroup').style.display = 'block';
+    document.getElementById('actCustomMateria').value = item.materia;
+  }
+  document.getElementById('actDuracao').value = item.duracao;
+  document.getElementById('actFreq').value = item.freq || '';
+  document.getElementById('actFoco').value = item.foco || '';
+  document.getElementById('activityModal').classList.add('open');
+}
+
+function toggleCustomMateriaInput() {
+  const val = document.getElementById('actMateria').value;
+  document.getElementById('customMateriaGroup').style.display = val === '__custom__' ? 'block' : 'none';
+}
+
+async function saveActivity() {
+  const editId = document.getElementById('editActivityId').value;
+  let materia = document.getElementById('actMateria').value;
+  if (materia === '__custom__') {
+    materia = document.getElementById('actCustomMateria').value.trim();
+    if (!materia) {
+      alert('Informe o nome da matéria ou atividade personalizada.');
+      return;
+    }
+  }
+  const duracao = Math.max(5, parseInt(document.getElementById('actDuracao').value, 10) || 50);
+  const posicao = document.getElementById('actPosicao').value;
+  const freq = document.getElementById('actFreq').value.trim();
+  const foco = document.getElementById('actFoco').value.trim();
+
+  if (editId) {
+    const item = appState.ciclo.find(c => c.id === editId);
+    if (item) {
+      item.materia = materia;
+      item.duracao = duracao;
+      item.freq = freq;
+      item.foco = foco;
+    }
+  } else {
+    const newStage = {
+      id: 'c_' + Date.now(),
+      etapa: appState.ciclo.length + 1,
+      duracao,
+      materia,
+      freq: freq || 'Extra',
+      foco: foco || 'Atividade acrescentada ao ciclo de estudos',
+      concluida: false,
+      custom: true
+    };
+    if (posicao === 'start') {
+      appState.ciclo.unshift(newStage);
+    } else if (posicao === 'next') {
+      const nextIdx = appState.ciclo.findIndex(c => !c.concluida);
+      if (nextIdx >= 0) appState.ciclo.splice(nextIdx + 1, 0, newStage);
+      else appState.ciclo.push(newStage);
+    } else {
+      appState.ciclo.push(newStage);
+    }
+  }
+
+  renumberCiclo();
+  populateSubjectFilters();
+  renderAll();
+  closeModal('activityModal');
+  await persistState();
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// Timer Logic
+function setTimerToNextStage() {
+  const next = appState.ciclo.find(c => !c.concluida) || appState.ciclo[0];
+  if (!next) return;
+  loadStageToTimer(next.id, false);
+}
+
+function loadStageToTimer(id, scroll = true) {
+  const stage = appState.ciclo.find(c => c.id === id);
+  if (!stage) return;
+  clearInterval(timerInterval);
+  timerRunning = false;
+  document.getElementById('btnTimerToggle').textContent = '▶ Iniciar';
+  timerInitialSeconds = (Number(stage.duracao) || 50) * 60;
+  timerSeconds = timerInitialSeconds;
+  document.getElementById('timerCard').dataset.stageId = stage.id;
+  document.getElementById('timerStageTitle').textContent = `Etapa ${stage.etapa}: ${stage.materia}`;
+  document.getElementById('timerStageFocus').textContent = stage.foco || '';
+  updateTimerDisplay();
+  if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerSeconds / 60);
+  const s = timerSeconds % 60;
+  document.getElementById('timerDisplay').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+
+  const totalMin = Math.round(timerInitialSeconds / 60);
+  const elapsedMin = Math.floor((timerInitialSeconds - timerSeconds) / 60);
+  if (totalMin === 50) {
+    if (elapsedMin < 25) document.getElementById('timerPhase').textContent = 'Fase 1/3 (0–25m): Teoria / Lei Seca / Resumo';
+    else if (elapsedMin < 45) document.getElementById('timerPhase').textContent = 'Fase 2/3 (25–45m): Questões TEC Concursos';
+    else document.getElementById('timerPhase').textContent = 'Fase 3/3 (45–50m): Revisão de Erros e Marcação';
+  } else {
+    document.getElementById('timerPhase').textContent = `Bloco de ${totalMin} minutos`;
+  }
+}
+
+function toggleTimer() {
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('btnTimerToggle').textContent = '▶ Retomar';
+  } else {
+    timerRunning = true;
+    document.getElementById('btnTimerToggle').textContent = '⏸ Pausar';
+    timerInterval = setInterval(() => {
+      if (timerSeconds > 0) {
+        timerSeconds--;
+        updateTimerDisplay();
+      } else {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        document.getElementById('btnTimerToggle').textContent = '▶ Iniciar';
+        showToast('⏰ Tempo da etapa finalizado!');
+      }
+    }, 1000);
+  }
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSeconds = timerInitialSeconds;
+  document.getElementById('btnTimerToggle').textContent = '▶ Iniciar';
+  updateTimerDisplay();
+}
+
+async function completeCurrentTimerStage() {
+  const stageId = document.getElementById('timerCard').dataset.stageId;
+  if (stageId) {
+    const stage = appState.ciclo.find(c => c.id === stageId);
+    if (stage && !stage.concluida) {
+      await toggleStageDone(stageId);
+    }
+  }
+}
+
+// Render Edital Verticalizado
+function renderEdital() {
+  const q = document.getElementById('searchEdital').value.toLowerCase();
+  const mat = document.getElementById('filterEditalMateria').value;
+  const prio = document.getElementById('filterEditalPrio').value;
+  const st = document.getElementById('filterEditalStatus').value;
+
+  const filtered = appState.topicos.filter(t => {
+    if (mat !== 'all' && t.materia !== mat) return false;
+    if (prio !== 'all' && !t.prioridade.startsWith(prio)) return false;
+    if (st !== 'all' && t.status !== st) return false;
+    if (q && !(`${t.materia} ${t.assunto} ${t.tec_assunto}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  const container = document.getElementById('editalList');
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="kpi-card" style="text-align:center;color:var(--text-muted);">Nenhum tópico encontrado.</div>';
+    return;
+  }
+
+  container.innerHTML = filtered.map(t => {
+    const pClass = t.prioridade.startsWith('P1') ? 'prio-p1' : t.prioridade.startsWith('P2') ? 'prio-p2' : 'prio-p3';
+    const pct = t.resolvidas > 0 ? Math.round((t.acertos / t.resolvidas) * 100) : 0;
+    return `
+      <div class="topic-card">
+        <div class="topic-header">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <span class="badge">${t.materia}</span>
+            <span class="badge ${pClass}">Rank #${t.rank} • ${t.prioridade.split('—')[0].trim()} (${t.peso_materia}%)</span>
+            <span class="badge">TEC: ${t.tec_qtd} questões</span>
+          </div>
+          <span class="badge" style="background:${pct >= 80 && t.resolvidas > 0 ? 'var(--success-bg)' : '#f1f5f9'};color:${pct >= 80 && t.resolvidas > 0 ? 'var(--success)' : '#334155'};">
+            Aproveitamento: ${pct}%
+          </span>
+        </div>
+        <div class="topic-title">${t.assunto}</div>
+        <div class="topic-tec"><strong>Assunto no TEC:</strong> ${t.tec_assunto}</div>
+        <div class="topic-controls">
+          <select onchange="updateTopicField('${t.id}', 'status', this.value)" style="padding:6px 10px;font-size:0.8rem;">
+            <option value="Não iniciado" ${t.status === 'Não iniciado' ? 'selected' : ''}>⚪ Não iniciado</option>
+            <option value="Em andamento" ${t.status === 'Em andamento' ? 'selected' : ''}>🟡 Em andamento</option>
+            <option value="Revisão" ${t.status === 'Revisão' ? 'selected' : ''}>🔵 Revisão</option>
+            <option value="Concluído" ${t.status === 'Concluído' ? 'selected' : ''}>🟢 Concluído</option>
+          </select>
+          <div class="num-group">
+            <span>Resolvidas:</span>
+            <input type="number" min="0" value="${t.resolvidas}" onchange="updateTopicField('${t.id}', 'resolvidas', Number(this.value))">
+          </div>
+          <div class="num-group">
+            <span>Acertos:</span>
+            <input type="number" min="0" value="${t.acertos}" onchange="updateTopicField('${t.id}', 'acertos', Number(this.value))">
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function updateTopicField(id, field, value) {
+  const topic = appState.topicos.find(t => t.id === id);
+  if (!topic) return;
+  topic[field] = value;
+  if (field === 'resolvidas' && topic.acertos > topic.resolvidas) {
+    topic.acertos = topic.resolvidas;
+  }
+  renderKPIs();
+  renderEdital();
+  renderSubjects();
+  await persistState();
+}
+
+// Render Desempenho por Matéria
+function renderSubjects() {
+  const materias = [...new Set(appState.topicos.map(t => t.materia))];
+  const grid = document.getElementById('subjectGrid');
+
+  grid.innerHTML = materias.map(mat => {
+    const tops = appState.topicos.filter(t => t.materia === mat);
+    const done = tops.filter(t => t.status === 'Concluído').length;
+    const pctTop = tops.length ? Math.round((done / tops.length) * 100) : 0;
+    const res = tops.reduce((s, t) => s + (Number(t.resolvidas) || 0), 0);
+    const ace = tops.reduce((s, t) => s + (Number(t.acertos) || 0), 0);
+    const pctAce = res > 0 ? Math.round((ace / res) * 100) : 0;
+    const etapas = appState.ciclo.filter(c => c.materia === mat).length;
+
+    return `
+      <div class="subject-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong style="font-size:0.96rem;">${mat}</strong>
+          <span class="badge badge-time">${etapas} etapa(s)/ciclo</span>
+        </div>
+        <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;">
+          Tópicos concluídos: <strong>${done}/${tops.length} (${pctTop}%)</strong>
+        </div>
+        <div class="progress-bar" style="margin-bottom:10px;"><div class="progress-fill" style="width:${pctTop}%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;">
+          <span>Questões TEC: <strong>${res}</strong></span>
+          <span>Acertos: <strong>${ace} (${pctAce}%)</strong></span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Render Histórico
+function renderHistory() {
+  const list = appState.historico || [];
+  document.getElementById('historyCountBadge').textContent = `${list.length} registros`;
+  const el = document.getElementById('historyList');
+  if (list.length === 0) {
+    el.innerHTML = 'Nenhuma etapa concluída registrada ainda.';
+    return;
+  }
+  el.innerHTML = list.slice(0, 50).map(h => `
+    <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <div><strong>Ciclo #${h.ciclo} • Etapa ${h.etapa} — ${h.materia}</strong> (${h.duracao} min)</div>
+      <div style="font-size:0.76rem;color:var(--text-muted);">${h.data}</div>
+    </div>
+  `).join('');
+}
+
+function renderAll() {
+  renderKPIs();
+  renderCiclo();
+  renderEdital();
+  renderSubjects();
+  renderHistory();
+}
+
+function openCloudModal() {
+  document.getElementById('cloudModal').classList.add('open');
+}
+
+window.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
